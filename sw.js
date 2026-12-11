@@ -1,4 +1,6 @@
-const CACHE_NAME = "atlas-dorso-torax-v2";
+// Cada aplicativo mantém seu próprio cache, mesmo em um domínio compartilhado.
+const PREFIX = 'pwa:' + encodeURIComponent(self.registration.scope) + ':';
+const CACHE_NAME = PREFIX + "atlas-dorso-torax-v2";
 
 const URLS_TO_CACHE = [
   "/",
@@ -20,7 +22,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys.map(key => {
-          if (key !== CACHE_NAME) {
+          if (key.startsWith(PREFIX) && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -34,7 +36,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(event.request).then(response => {
+    caches.match(event.request, { cacheName: CACHE_NAME }).then(response => {
       return response || fetch(event.request);
     })
   );
